@@ -3,7 +3,7 @@
 This uses [Render](https://render.com), which reads `render.yaml` and sets up the site. It takes about 15 minutes, most of it waiting.
 
 1. Get a key from [Nebius Token Factory](https://tokenfactory.nebius.com).
-2. On Render, choose **New**, then **Blueprint**, and pick the repository. Choose the branch `nebius`.
+2. On Render, choose **New**, then **Blueprint**, and pick the repository `payfence-nebius`.
 3. Render asks for `NEBIUS_API_KEY`. Paste the key.
 4. Choose **Apply** and wait for the first build. The site's address looks like `https://payfence-nebius.onrender.com`.
 

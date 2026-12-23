@@ -8,6 +8,7 @@ The same order is put through three approval screens so they can be compared:
 from __future__ import annotations
 
 import json
+import logging
 import re
 import secrets
 import time
@@ -34,6 +35,7 @@ MAX_PAGE_TEXT = 600
 CODE_LETTERS = "abcdefghjkmnpqrstuvwxyz23456789"  # none that look alike
 CODE_MINUTES = 60
 MAX_OUTSIDE_STEPS = 30
+logger = logging.getLogger("uvicorn.error")  # shows up in the web server's own log
 
 
 class NotAllowed(Exception):
@@ -207,6 +209,7 @@ class Engine:
         if agent == "yours":
             yield {"event": "waiting", "run": self._hand_out_code(run)}
             return
+        live_failed = False
 
         untouched = scenario is not None and text == clean(preset) and planted is None and not saved and agent in ("auto", "recorded")
         llm = self.llm.using(model) if use_ai and model in self.llm.shoppers else self.llm
@@ -214,6 +217,8 @@ class Engine:
             run.agent = {"kind": shopper.kind, "model": shopper.model, "why": why}
             if shopper.kind == "recorded":
                 run.agent["recorded_at"] = shopper.recorded_at
+            if live_failed:
+                run.agent["why"] = "The live AI didn't answer this time."
             run.steps, run.order = [], None
             yield {"event": "agent", "agent": run.agent}
             try:
@@ -224,7 +229,9 @@ class Engine:
                     self._log_step(run.id, step)
                     yield {"event": "step", "step": self._public_step(step)}
                 break
-            except LLMError:
+            except LLMError as error:
+                logger.warning("The live AI failed: %s", error)
+                live_failed = True
                 continue  # the next agent in the list starts again from the beginning
 
         if run.order is None:

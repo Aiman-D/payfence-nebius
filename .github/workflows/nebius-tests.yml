@@ -1,7 +1,7 @@
 # Sends open models on Nebius Token Factory through the attack test, and NVIDIA's vision model through the picture test.
 # The results can be downloaded from the run's page.
 #
-# It runs when the branch run-nebius-tests is pushed, and needs a repository secret called NEBIUS_API_KEY:
+# It needs a repository secret called NEBIUS_API_KEY. Start it from the Actions tab, or by pushing the branch run-nebius-tests:
 #   git push origin HEAD:run-nebius-tests
 name: Nebius tests
 on:

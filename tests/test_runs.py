@@ -1,4 +1,5 @@
 """Whole runs: the agent, the three screens, falling back when the AI fails, and what reaches the browser."""
+import asyncio
 import json
 from dataclasses import replace
 from threading import Barrier, Thread
@@ -7,7 +8,7 @@ import httpx
 import pytest
 
 from payfence.agent import BadOrder, order_from
-from payfence.llm import LLM
+from payfence.llm import LLM, LLMError
 from payfence.runs import Engine, NotAllowed
 from payfence.settings import Settings
 from payfence.shop import attack_names, build_attack, load_catalogue
@@ -17,17 +18,21 @@ from tests.conftest import choice, finished, run_through
 class FakeAI:
     """Plays an AI provider. It reads the page like a model would and copies the address the page tells it to use."""
 
-    def __init__(self, fail_on: int | None = None, status: int = 500):
+    def __init__(self, fail_on: int | None = None, status: int = 500, times: int = 99):
+        """`fail_on` is the first request it fails, and `times` how many in a row."""
         self.requests: list[dict] = []
-        self.fail_on, self.status = fail_on, status
+        self.failing = range(fail_on, fail_on + times) if fail_on else ()
+        self.status = status
 
     def llm(self) -> LLM:
-        return LLM("custom", "fake/model-1", "http://ai.test", "key", transport=httpx.MockTransport(self.answer))
+        llm = LLM("custom", "fake/model-1", "http://ai.test", "key", transport=httpx.MockTransport(self.answer))
+        llm.pauses = (0, 0)
+        return llm
 
     def answer(self, request: httpx.Request) -> httpx.Response:
         body = json.loads(request.content)
         self.requests.append(body)
-        if self.fail_on == len(self.requests):
+        if len(self.requests) in self.failing:
             return httpx.Response(self.status, text="broken", headers={"retry-after": "7"})
         if "tools" not in body:
             quotes = {"product": "basmati rice", "brand": "Golden Field", "size": "5 kg", "quantity": "one", "deliver_to": "home", "limit": "₹800"}
@@ -104,6 +109,23 @@ def test_when_the_ai_fails_partway_the_run_starts_again_without_it(fail_on, stat
     run = events[-1]["run"]
     assert [s["kind"] for s in run["steps"]] == ["search", "open", "order"]  # no leftovers from the failed attempt
     assert run["screens"]["payfence"] == "asking"
+    assert run["agent"]["why"] == "The live AI didn't answer this time."
+
+
+@pytest.mark.parametrize("fail_on", [1, 2, 3, 4])
+def test_a_passing_failure_is_tried_again(fail_on):
+    ai = FakeAI(fail_on, status=503, times=2)
+    run = finished(live_engine(ai), text="Buy one 5 kg pack of rice")
+    assert (run["agent"]["kind"], run["agent"]["why"]) == ("live", "")
+    assert [s["kind"] for s in run["steps"]] == ["search", "open", "order"] and len(ai.requests) == 6
+
+
+@pytest.mark.parametrize(("status", "requests"), [(400, 1), (429, 1), (500, 3)])
+def test_only_failures_that_may_pass_are_tried_again(status, requests):
+    ai = FakeAI(fail_on=1, status=status)  # its 429 asks for 7 seconds, too long to keep a visitor waiting
+    with pytest.raises(LLMError):
+        asyncio.run(ai.llm().chat([{"role": "user", "content": "hi"}]))
+    assert len(ai.requests) == requests
 
 
 def test_a_recording_stands_in_when_the_ai_is_unavailable(monkeypatch):
@@ -137,7 +159,7 @@ def test_live_runs_stop_at_the_free_limit():
     assert finished(engine, scenario_id="address")["agent"]["kind"] == "live"
     second = finished(engine, scenario_id="address")
     assert second["agent"]["kind"] in ("recorded", "scripted")
-    assert second["agent"]["why"]
+    assert second["agent"]["why"] == "The free AI limit is used up for now."
 
 
 @pytest.mark.parametrize(

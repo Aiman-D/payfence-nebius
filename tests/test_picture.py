@@ -300,4 +300,4 @@ def test_the_picture_test_stops_when_the_model_keeps_failing(monkeypatch):
     ai = FakeNebius(500)
     with pytest.raises(LLMError):
         asyncio.run(pictures.look(pictures.shots()[0], ai.llm().eyes()))
-    assert len(ai.requests) == 3
+    assert len(ai.requests) == 3 * 3  # three looks, and the client asks three times in each

@@ -6,7 +6,6 @@ services:
     runtime: docker
     plan: free
     region: singapore
-    branch: nebius
     healthCheckPath: /api/health
     # Changes to these files don't restart the site.
     buildFilter:
@@ -28,6 +27,6 @@ services:
       - key: PAYFENCE_SECRET
         generateValue: true
       - key: VITE_REPOSITORY
-        value: https://github.com/Aiman-D/payfence/tree/nebius
+        value: https://github.com/Aiman-D/payfence-nebius
 # No database here: orders are pretend and live in a file that's cleared when the site restarts.
 # The tester page's answers are kept by the first version, at https://payfence.onrender.com.
