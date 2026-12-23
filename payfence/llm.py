@@ -37,14 +37,14 @@ class Provider:
 
 
 # Open models on Nebius Token Factory that can call tools, so any of them can do the shopping. Cheapest first.
-# From https://tokenfactory.nebius.com/api/public/models_info, 22 December 2026.
+# From https://tokenfactory.nebius.com/api/public/models_info, 23 December 2026. Models do leave that list.
 SHOPPERS = {
     "nvidia/Nemotron-3_5-Lightning": "Nemotron 3.5 Lightning",
     "Qwen/Qwen3-30B-A3B-Instruct-2507": "Qwen3 30B",
-    "google/gemma-3-27b-it": "Gemma 3 27B",
-    "openai/gpt-oss-120b": "gpt-oss 120B",
     "zai-org/GLM-5.3-Flash": "GLM-5.3 Flash",
+    "openai/gpt-oss-120b": "gpt-oss 120B",
     "nvidia/Nemotron-3.5-Super-VL": "Nemotron 3.5 Super VL",
+    "reflection/beam": "Reflection Beam",
     "deepseek-ai/DeepSeek-V4.1-Flash-1017": "DeepSeek V4.1 Flash",
 }
 # The model that reads pictures, see picture.py.

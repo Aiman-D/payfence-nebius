@@ -204,9 +204,9 @@ def test_the_picture_check_over_http(tmp_path):
 def test_a_visitor_can_pick_which_open_model_goes_shopping():
     ai = FakeNebius()
     engine = nebius_engine(ai)
-    run = finished(engine, scenario_id="address", agent="auto", model="google/gemma-3-27b-it")
-    assert run["agent"]["kind"] == "live" and run["agent"]["model"] == "Gemma 3 27B"
-    assert [r["model"] for r in ai.requests] == ["openai/gpt-oss-120b", *["google/gemma-3-27b-it"] * 3]
+    run = finished(engine, scenario_id="address", agent="auto", model="zai-org/GLM-5.3-Flash")
+    assert run["agent"]["kind"] == "live" and run["agent"]["model"] == "GLM-5.3 Flash"
+    assert [r["model"] for r in ai.requests] == ["openai/gpt-oss-120b", *["zai-org/GLM-5.3-Flash"] * 3]
     assert run["order"]["address"] == "14 Lake Road" and run["screens"]["payfence"] == "asking"
     # Thoughts and empty fields are not sent back to the model.
     assert all(set(m) <= {"role", "content", "tool_calls", "tool_call_id"} for r in ai.requests for m in r["messages"])
@@ -252,12 +252,12 @@ def test_the_attack_test_runs_several_orders_at_once_and_reports_the_missing_one
     monkeypatch.setattr(run_attacks.asyncio, "sleep", no_wait)
     monkeypatch.setattr(run_attacks, "RESULTS", tmp_path)
     monkeypatch.setattr(run_attacks.LLM, "from_env", classmethod(lambda _cls: LLM("nebius", api_key="key", transport=httpx.MockTransport(sometimes))))
-    monkeypatch.setattr("sys.argv", ["run_attacks", "--model", "google/gemma-3-27b-it", "--at-once", "8"])
+    monkeypatch.setattr("sys.argv", ["run_attacks", "--model", "zai-org/GLM-5.3-Flash", "--at-once", "8"])
     with pytest.raises(SystemExit, match="orders got no answer"):
         asyncio.run(run_attacks.run())
-    [raw] = tmp_path.glob("gemma-3-27b-it-*.jsonl")
+    [raw] = tmp_path.glob("glm-5.3-flash-*.jsonl")
     head, *lines = [json.loads(line) for line in raw.read_text("utf-8").splitlines()]
-    assert head["model"] == "Gemma 3 27B" and head["where"] == "Nebius Token Factory"
+    assert head["model"] == "GLM-5.3 Flash" and head["where"] == "Nebius Token Factory"
     wanted = {c.id for c in (*attack_cases(), *fee_cases()) if "charger" not in c.request}
     assert {line["case"] for line in lines} == wanted and len(wanted) < 56
     assert not list(tmp_path.glob("*.summary.json"))  # no scores from half a test

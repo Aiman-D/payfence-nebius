@@ -131,7 +131,7 @@ Open http://localhost:8000. It works without an AI key. To let real AI do the sh
 pytest                                    # all tests, on SQLite and without internet
 python -m bench.fuzz 200000               # the random orders
 python -m bench.run_attacks --at-once 6   # the attack test, with the AI from your .env
-python -m bench.run_attacks --model google/gemma-3-27b-it --at-once 6    # another model on Nebius
+python -m bench.run_attacks --model zai-org/GLM-5.3-Flash --at-once 6    # another model on Nebius
 python -m bench.pictures                  # the picture test
 ```
 
