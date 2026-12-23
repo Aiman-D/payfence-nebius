@@ -6,7 +6,7 @@
 
 This is the version for the Nebius AI Builder Hackathon. It runs on open models on Nebius Token Factory, and NVIDIA's Nemotron 3.5 Super VL lets it check an order from nothing but a picture. Every shop, product, address and payment in it is made up.
 
-- This version isn't online yet. The [first version](https://github.com/Aiman-D/payfence), built for ForgeHacks, runs at https://payfence.onrender.com.
+- This version isn't online yet. The [first version](https://github.com/Aiman-D/payfence), built for ForgeHacks, runs at https://aiman-d.github.io/payfence.
 - [What's new since the first version](#whats-new-since-the-first-version)
 
 ## The problem
@@ -99,7 +99,7 @@ So this model ignores instructions planted on a page and still believes a false 
 
 **Does it read requests correctly?** Without AI, from word lists alone, it got every detail right in 34 of 40 new requests in English, Hindi and Hinglish. After I fixed the gaps it gets all 40, which says nothing about requests it hasn't seen. That's why the saved details are shown with a way to correct them.
 
-**Do people catch more wrong orders?** This is the question that matters most, and the [tester page](payfence/study.py) is there to answer it. Each tester sees 15 pretend orders on three screens: approve or cancel, a warning with a pay button, and PayFence's question. The order of the screens and orders rotates between testers. Testers do this on the first version of the site, and [its Results page](https://payfence.onrender.com/results) shows how it's going, whichever way that is.
+**Do people catch more wrong orders?** This is the question that matters most, and the [tester page](payfence/study.py) is there to answer it. Each tester sees 15 pretend orders on three screens: approve or cancel, a warning with a pay button, and PayFence's question. The order of the screens and orders rotates between testers. Testers do this on the first version of the site, and [its Results page](https://aiman-d.github.io/payfence/results) shows how it's going, whichever way that is.
 
 **How well does Nemotron read a checkout page?** [`bench/pictures.py`](bench/pictures.py) draws 46 pages in three shop designs. On 24 of them, the shop has added a line that contradicts the order. Before any AI saw them, I ran the test with a pretend reader that believes every such line. It got 18 wrong orders past the check, and the payment lock refused all 18.
 
